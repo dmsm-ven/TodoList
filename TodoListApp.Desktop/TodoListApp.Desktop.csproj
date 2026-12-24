@@ -42,6 +42,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\TodoListApp.API\TodoListApp.API.csproj" />
     <ProjectReference Include="..\TodoListApp.ApiClient\TodoListApp.ApiClient.csproj" />
     <ProjectReference Include="..\TodoListApp.Core\TodoListApp.Core.csproj" />
   </ItemGroup>
