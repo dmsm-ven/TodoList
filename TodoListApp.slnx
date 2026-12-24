@@ -12,7 +12,4 @@
     <Project Path="TodoListApp.DbMigration/TodoListApp.DbMigration.csproj" />
   </Folder>
   <Folder Name="/src/TodoListApp.Frontend/" />
-  <Project Path="docker-compose.dcproj">
-    <Build Solution="Release|*" />
-  </Project>
 </Solution>
