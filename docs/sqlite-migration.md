@@ -6,7 +6,7 @@
 
 `%LOCALAPPDATA%\TodoListApp\todolist.db`
 
-Запуск WPF без Docker: из корня репозитория выполните `./run-desktop.ps1` (или `dotnet run --project .\\TodoListApp.Desktop\\TodoListApp.Desktop.csproj`). Скрипт `build-and-run.ps1` оставлен для отдельного серверного сценария Docker Compose.
+Запуск WPF без Docker: из корня репозитория выполните `.\\run-desktop.ps1` (или `dotnet run --project .\\TodoListApp.Desktop\\TodoListApp.Desktop.csproj`). Скрипт `build-and-run.ps1` оставлен для отдельного серверного сценария Docker Compose.
 
 При первом запуске создаются таблицы `employeer`, `job_item`, `job_item_history`, `employeer_payment`, `log_entry` и `app_user`.
 
