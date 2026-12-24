@@ -9,6 +9,7 @@
     <Project Path="TodoListApp.ApiClient/TodoListApp.ApiClient.csproj" Id="d932ca83-8dd1-49f1-8324-aad3c6d3bb5e" />
     <Project Path="TodoListApp.Core/TodoListApp.Core.csproj" />
     <Project Path="TodoListApp.Desktop/TodoListApp.Desktop.csproj" />
+    <Project Path="TodoListApp.DbMigration/TodoListApp.DbMigration.csproj" />
   </Folder>
   <Folder Name="/src/TodoListApp.Frontend/" />
   <Project Path="docker-compose.dcproj">
