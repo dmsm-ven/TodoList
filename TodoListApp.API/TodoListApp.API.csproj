@@ -15,6 +15,7 @@
 		<PackageReference Include="Dapper"  />
 		<PackageReference Include="FluentValidation.DependencyInjectionExtensions"  />
 		<PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets"  />
+		<PackageReference Include="Microsoft.Data.Sqlite" />
 		<PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL"  />
 		<PackageReference Include="Painven.TelegramNotificator"  />
 		<PackageReference Include="Scrutor"  />
