@@ -25,3 +25,21 @@ dotnet run --project .\TodoListApp.DbMigration -- "Host=localhost;Port=5432;Data
 ## Серверный режим PostgreSQL
 
 API по-прежнему поддерживает PostgreSQL. Для отдельного запуска укажите `Database:Provider=PostgreSQL` и `ConnectionStrings:default` в конфигурации. По умолчанию для отдельного API используется PostgreSQL; встроенный WPF-хост явно выбирает SQLite.
+
+
+## Выбор PostgreSQL для WPF
+
+По умолчанию встроенный API использует SQLite. Если требуется подключить WPF к PostgreSQL, добавьте в конфигурацию приложения (например, в User Secrets проекта `TodoListApp.Desktop`) значения:
+
+```json
+{
+  "Database": {
+    "Provider": "PostgreSQL"
+  },
+  "ConnectionStrings": {
+    "default": "Host=localhost;Port=5432;Database=todo;Username=postgres;Password=YOUR_PASSWORD"
+  }
+}
+```
+
+В этом режиме WPF всё равно запускает API внутри своего процесса, но данные хранятся в PostgreSQL. Самостоятельный API также поддерживает выбор через `Database:Provider`.
