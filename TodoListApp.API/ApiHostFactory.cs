@@ -50,7 +50,6 @@ public static class ApiHostFactory
         if (!builder.Configuration.GetValue<bool>("Hosting:LocalMode"))
             app.UseHttpsRedirection();
 
-        app.UseRateLimiter();
         app.UseMiddleware<AuthApiKeyMiddleware>();
         app.UseAuthorization();
         app.MapControllers();
