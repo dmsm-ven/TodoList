@@ -7,7 +7,7 @@
     <PackageReference Include="Npgsql" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\\TodoListApp.API\\TodoListApp.API.csproj" />
-    <ProjectReference Include="..\\TodoListApp.Core\\TodoListApp.Core.csproj" />
+    <ProjectReference Include="..\TodoListApp.API\TodoListApp.API.csproj" />
+    <ProjectReference Include="..\TodoListApp.Core\TodoListApp.Core.csproj" />
   </ItemGroup>
 </Project>
