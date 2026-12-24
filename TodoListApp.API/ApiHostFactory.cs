@@ -25,7 +25,7 @@ public static class ApiHostFactory
         builder.Services.ConfigureMyDatabaseRepositories(builder.Configuration);
         builder.Services.Configure<ApiKeyConfiguration>(builder.Configuration.GetSection(nameof(ApiKeyConfiguration)));
         builder.Services.AddScoped<AuthApiKeyMiddleware>();
-        builder.Services.AddControllers();
+        builder.Services.AddControllers().AddApplicationPart(typeof(ApiHostFactory).Assembly);
         builder.Services.AddAuthorization();
         builder.Services.Configure<ForwardedHeadersOptions>(options =>
         {
