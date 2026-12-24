@@ -1,0 +1,27 @@
+# Локальная SQLite база и перенос PostgreSQL
+
+Локальная версия WPF-приложения запускает ASP.NET Core API внутри своего процесса. HTTP-клиент и API-маршруты сохраняются. Kestrel слушает только loopback-интерфейс и выбирает свободный порт автоматически.
+
+По умолчанию файл базы создаётся здесь:
+
+`%LOCALAPPDATA%\TodoListApp\todolist.db`
+
+При первом запуске создаются таблицы `employeer`, `job_item`, `job_item_history`, `employeer_payment`, `log_entry` и `app_user`.
+
+## Перенос существующей PostgreSQL базы
+
+Сначала сделайте резервную копию PostgreSQL и закройте WPF-приложение. Утилита миграции заменяет содержимое целевой SQLite базы данными PostgreSQL.
+
+Из корня репозитория выполните:
+
+```powershell
+dotnet run --project .\TodoListApp.DbMigration -- "Host=localhost;Port=5432;Database=todo;Username=postgres;Password=YOUR_PASSWORD" "$env:LOCALAPPDATA\TodoListApp\todolist.db"
+```
+
+Утилита запросит подтверждение `YES`. Переносятся заказчики, задачи, история задач, платежи, журнал запросов и пользователи. Первичные ключи сохраняются, вставка выполняется в одной транзакции.
+
+После переноса запустите WPF-приложение. В локальном режиме Docker и PostgreSQL больше не нужны.
+
+## Серверный режим PostgreSQL
+
+API по-прежнему поддерживает PostgreSQL. Для отдельного запуска укажите `Database:Provider=PostgreSQL` и `ConnectionStrings:default` в конфигурации. По умолчанию для отдельного API используется PostgreSQL; встроенный WPF-хост явно выбирает SQLite.
