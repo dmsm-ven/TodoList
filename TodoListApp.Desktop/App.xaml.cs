@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using System;
 using System.Globalization;
+using System.IO;
 using System.Windows;
 using System.Windows.Markup;
 using TodoListApp.ApiClient;
@@ -28,6 +29,7 @@ public partial class App : Application
         };
 
         var assembly = GetType().Assembly;
+        Directory.SetCurrentDirectory(Path.GetDirectoryName(assembly.Location) ?? AppContext.BaseDirectory);
         AppHost = Host.CreateDefaultBuilder()
             .ConfigureAppConfiguration((context, config) =>
                 config.AddUserSecrets(assembly, optional: true))
