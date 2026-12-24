@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Dapper" />
+    <PackageReference Include="Npgsql" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\\TodoListApp.API\\TodoListApp.API.csproj" />
+    <ProjectReference Include="..\\TodoListApp.Core\\TodoListApp.Core.csproj" />
+  </ItemGroup>
+</Project>
