@@ -1,5 +1,3 @@
-namespace TodoListApp.API;
-
 using TodoListApp.API.DataAccess;
 using TodoListApp.API.DataAccess.Sqlite;
 using TodoListApp.API.Services;
@@ -7,6 +5,9 @@ using TodoListApp.Core;
 using TodoListApp.Core.Repositories.Interfaces;
 using TodoListApp.Core.Repositories.Postgres.Base;
 using TodoListApp.Core.Repositories.Postgres.Repositories;
+
+namespace TodoListApp.API;
+
 
 public static class DependencyInjectionHelper
 {
