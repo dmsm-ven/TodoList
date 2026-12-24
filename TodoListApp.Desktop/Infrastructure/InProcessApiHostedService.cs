@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Configuration;
 using System.Net;
 using System.Security.Cryptography;
 using TodoListApp.API;
@@ -17,21 +18,26 @@ public sealed class LocalApiEndpoint
 }
 
 /// <summary>Запускает ASP.NET Core API в том же процессе, что и WPF-клиент.</summary>
-public sealed class InProcessApiHostedService(LocalApiEndpoint endpoint) : IHostedService
+public sealed class InProcessApiHostedService(LocalApiEndpoint endpoint, IConfiguration configuration) : IHostedService
 {
     private WebApplication? api;
 
     public async Task StartAsync(CancellationToken cancellationToken)
     {
         var appData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        var databasePath = Path.Combine(appData, "TodoListApp", "todolist.db");
+        var databasePath = configuration["Database:SqlitePath"] ?? Path.Combine(appData, "TodoListApp", "todolist.db");
+        var databaseProvider = configuration["Database:Provider"] ?? "SQLite";
         var apiKey = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
 
         api = ApiHostFactory.Create(Array.Empty<string>(), builder =>
         {
             builder.Configuration["Hosting:LocalMode"] = "true";
-            builder.Configuration["Database:Provider"] = "SQLite";
-            builder.Configuration["Database:SqlitePath"] = databasePath;
+            builder.Configuration["Database:Provider"] = databaseProvider;
+            if (databaseProvider.Equals("SQLite", StringComparison.OrdinalIgnoreCase))
+                builder.Configuration["Database:SqlitePath"] = databasePath;
+            var postgresConnectionString = configuration.GetConnectionString("default");
+            if (!string.IsNullOrWhiteSpace(postgresConnectionString))
+                builder.Configuration["ConnectionStrings:default"] = postgresConnectionString;
             builder.Configuration["ApiKeyConfiguration:ApiKey"] = apiKey;
             builder.WebHost.ConfigureKestrel(options =>
                 options.Listen(IPAddress.Loopback, 0));
