@@ -1,6 +1,5 @@
-using Dapper;
+﻿using Dapper;
 using Microsoft.Data.Sqlite;
-using System.Data;
 using TodoListApp.Core.Repositories.Interfaces;
 
 namespace TodoListApp.API.DataAccess.Sqlite;
@@ -115,7 +114,7 @@ public sealed class SqliteDapperDatabaseAccess : IDapperDatabaseAccess
     {
         await using var connection = CreateConnection();
         await connection.OpenAsync();
-        return await connection.ExecuteScalarAsync<T>(sql, parameters);
+        return await connection?.ExecuteScalarAsync<T>(sql, parameters);
     }
 
     public async Task ExecuteInTransactionAsync(IEnumerable<SqlStatement> statements)

@@ -1,4 +1,4 @@
-using Dapper;
+﻿using Dapper;
 using Npgsql;
 using System.Data;
 using TodoListApp.Core.Repositories.Interfaces;
@@ -28,6 +28,7 @@ public class PostgresDapperDatabaseAccess : IDapperDatabaseAccess
     public async Task<T> ExecuteScalarAsync<T>(string sql, object? parameters = null)
     {
         await using var connection = new NpgsqlConnection(connectionString);
+
         await connection.OpenAsync();
         return await connection.ExecuteScalarAsync<T>(sql, parameters);
     }
