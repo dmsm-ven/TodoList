@@ -85,17 +85,33 @@ public partial class App : Application
         }
     }
 
-    protected override void OnExit(ExitEventArgs e)
+    protected override async void OnExit(ExitEventArgs e)
     {
         try
         {
-            AppHost.StopAsync().GetAwaiter().GetResult();
+            // Do not synchronously block the WPF Dispatcher: hosted services may
+            // need to resume on it while Kestrel is shutting down.
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+            await AppHost.StopAsync(timeout.Token);
         }
-        finally
+        catch (Exception ex)
         {
-            AppHost.Dispose();
-            base.OnExit(e);
+            System.Diagnostics.Debug.WriteLine($"Ошибка остановки Host: {ex}");
         }
+
+        try
+        {
+            if (AppHost is IAsyncDisposable asyncDisposable)
+                await asyncDisposable.DisposeAsync();
+            else
+                AppHost.Dispose();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Ошибка освобождения Host: {ex}");
+        }
+
+        base.OnExit(e);
     }
 
     private void ShowMainWindow()
