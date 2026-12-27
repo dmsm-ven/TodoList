@@ -1,5 +1,7 @@
 ﻿using Dapper;
 using Microsoft.Data.Sqlite;
+using System.Data;
+using System.Globalization;
 using TodoListApp.Core.Repositories.Interfaces;
 
 namespace TodoListApp.API.DataAccess.Sqlite;
@@ -7,6 +9,38 @@ namespace TodoListApp.API.DataAccess.Sqlite;
 /// <summary>Открывает короткоживущие SQLite-соединения и создаёт схему при первом запуске.</summary>
 public sealed class SqliteDapperDatabaseAccess : IDapperDatabaseAccess
 {
+    private sealed class SqliteDateTimeOffsetHandler : SqlMapper.TypeHandler<DateTimeOffset>
+    {
+        public override DateTimeOffset Parse(object value) =>
+            DateTimeOffset.Parse(
+                Convert.ToString(value, CultureInfo.InvariantCulture)!,
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.AllowWhiteSpaces | DateTimeStyles.AssumeUniversal);
+
+        public override void SetValue(IDbDataParameter parameter, DateTimeOffset value) =>
+            parameter.Value = value.ToString("O", CultureInfo.InvariantCulture);
+    }
+
+    private sealed class SqliteDateTimeHandler : SqlMapper.TypeHandler<DateTime>
+    {
+        public override DateTime Parse(object value) =>
+            DateTime.Parse(
+                Convert.ToString(value, CultureInfo.InvariantCulture)!,
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.AllowWhiteSpaces | DateTimeStyles.RoundtripKind);
+
+        public override void SetValue(IDbDataParameter parameter, DateTime value) =>
+            parameter.Value = value.ToString("O", CultureInfo.InvariantCulture);
+    }
+
+    static SqliteDapperDatabaseAccess()
+    {
+        // SQLite возвращает TEXT, тогда как PostgreSQL provider возвращает типизированные даты.
+        // Явно преобразуем текстовые даты для всех SQLite-репозиториев.
+        SqlMapper.AddTypeHandler(new SqliteDateTimeOffsetHandler());
+        SqlMapper.AddTypeHandler(new SqliteDateTimeHandler());
+    }
+
     private readonly string connectionString;
 
     public SqliteDapperDatabaseAccess(string databasePath)
