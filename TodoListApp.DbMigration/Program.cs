@@ -39,55 +39,46 @@ try
     Console.WriteLine($"  Записи журнала: {logs.Count}");
     Console.WriteLine($"  Пользователи: {users.Count}");
 
-    // Проверяем внешние связи до подтверждения и до любых изменений SQLite.
+    // Исключаем записи с отсутствующими родительскими объектами.
+    // PostgreSQL не изменяется: фильтрация применяется только к данным для переноса.
     var employeerIds = employeers.Select(x => x.id).ToHashSet();
-    var jobIds = jobs.Select(x => x.id).ToHashSet();
 
     var orphanJobs = jobs
         .Where(x => !employeerIds.Contains(x.employeer_id))
         .ToList();
+    var validJobs = jobs
+        .Where(x => employeerIds.Contains(x.employeer_id))
+        .ToList();
+
+    var validJobIds = validJobs.Select(x => x.id).ToHashSet();
+    var orphanHistory = history
+        .Where(x => !validJobIds.Contains(x.job_item_id))
+        .ToList();
+    var validHistory = history
+        .Where(x => validJobIds.Contains(x.job_item_id))
+        .ToList();
+
     var orphanPayments = payments
         .Where(x => !employeerIds.Contains(x.employeer_id))
         .ToList();
-    var orphanHistory = history
-        .Where(x => !jobIds.Contains(x.job_item_id))
+    var validPayments = payments
+        .Where(x => employeerIds.Contains(x.employeer_id))
         .ToList();
 
     if (orphanJobs.Count > 0 || orphanPayments.Count > 0 || orphanHistory.Count > 0)
     {
-        Console.Error.WriteLine();
-        Console.Error.WriteLine("Обнаружены записи с отсутствующими родительскими объектами.");
-        Console.Error.WriteLine("SQLite не изменялась. Исправь связи в PostgreSQL или согласуй пропуск этих записей.");
-
-        if (orphanJobs.Count > 0)
-        {
-            Console.Error.WriteLine($"\nЗадачи без заказчика: {orphanJobs.Count}");
-            foreach (var item in orphanJobs.Take(50))
-                Console.Error.WriteLine($"  job_item.id={item.id}, employeer_id={item.employeer_id}");
-            if (orphanJobs.Count > 50)
-                Console.Error.WriteLine($"  ... и ещё {orphanJobs.Count - 50}");
-        }
-
-        if (orphanPayments.Count > 0)
-        {
-            Console.Error.WriteLine($"\nПлатежи без заказчика: {orphanPayments.Count}");
-            foreach (var item in orphanPayments.Take(50))
-                Console.Error.WriteLine($"  employeer_payment.id={item.id}, employeer_id={item.employeer_id}");
-            if (orphanPayments.Count > 50)
-                Console.Error.WriteLine($"  ... и ещё {orphanPayments.Count - 50}");
-        }
-
-        if (orphanHistory.Count > 0)
-        {
-            Console.Error.WriteLine($"\nЗаписи истории без задачи: {orphanHistory.Count}");
-            foreach (var item in orphanHistory.Take(50))
-                Console.Error.WriteLine($"  job_item_history.history_id={item.history_id}, job_item_id={item.job_item_id}");
-            if (orphanHistory.Count > 50)
-                Console.Error.WriteLine($"  ... и ещё {orphanHistory.Count - 50}");
-        }
-
-        return 3;
+        Console.WriteLine();
+        Console.WriteLine("Будут пропущены записи с отсутствующими родительскими объектами:");
+        Console.WriteLine($"  Задачи без заказчика: {orphanJobs.Count}");
+        Console.WriteLine($"  Платежи без заказчика: {orphanPayments.Count}");
+        Console.WriteLine($"  Записи истории без существующей задачи: {orphanHistory.Count}");
+        Console.WriteLine("Эти записи останутся в исходной PostgreSQL базе и не попадут в SQLite.");
     }
+
+    // Далее в миграцию передаются только записи с корректными внешними связями.
+    jobs = validJobs;
+    history = validHistory;
+    payments = validPayments;
 
     if (employeers.Count + jobs.Count + history.Count + payments.Count + logs.Count + users.Count == 0)
     {
