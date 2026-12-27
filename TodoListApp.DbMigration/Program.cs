@@ -39,6 +39,56 @@ try
     Console.WriteLine($"  Записи журнала: {logs.Count}");
     Console.WriteLine($"  Пользователи: {users.Count}");
 
+    // Проверяем внешние связи до подтверждения и до любых изменений SQLite.
+    var employeerIds = employeers.Select(x => x.id).ToHashSet();
+    var jobIds = jobs.Select(x => x.id).ToHashSet();
+
+    var orphanJobs = jobs
+        .Where(x => !employeerIds.Contains(x.employeer_id))
+        .ToList();
+    var orphanPayments = payments
+        .Where(x => !employeerIds.Contains(x.employeer_id))
+        .ToList();
+    var orphanHistory = history
+        .Where(x => !jobIds.Contains(x.job_item_id))
+        .ToList();
+
+    if (orphanJobs.Count > 0 || orphanPayments.Count > 0 || orphanHistory.Count > 0)
+    {
+        Console.Error.WriteLine();
+        Console.Error.WriteLine("Обнаружены записи с отсутствующими родительскими объектами.");
+        Console.Error.WriteLine("SQLite не изменялась. Исправь связи в PostgreSQL или согласуй пропуск этих записей.");
+
+        if (orphanJobs.Count > 0)
+        {
+            Console.Error.WriteLine($"\nЗадачи без заказчика: {orphanJobs.Count}");
+            foreach (var item in orphanJobs.Take(50))
+                Console.Error.WriteLine($"  job_item.id={item.id}, employeer_id={item.employeer_id}");
+            if (orphanJobs.Count > 50)
+                Console.Error.WriteLine($"  ... и ещё {orphanJobs.Count - 50}");
+        }
+
+        if (orphanPayments.Count > 0)
+        {
+            Console.Error.WriteLine($"\nПлатежи без заказчика: {orphanPayments.Count}");
+            foreach (var item in orphanPayments.Take(50))
+                Console.Error.WriteLine($"  employeer_payment.id={item.id}, employeer_id={item.employeer_id}");
+            if (orphanPayments.Count > 50)
+                Console.Error.WriteLine($"  ... и ещё {orphanPayments.Count - 50}");
+        }
+
+        if (orphanHistory.Count > 0)
+        {
+            Console.Error.WriteLine($"\nЗаписи истории без задачи: {orphanHistory.Count}");
+            foreach (var item in orphanHistory.Take(50))
+                Console.Error.WriteLine($"  job_item_history.history_id={item.history_id}, job_item_id={item.job_item_id}");
+            if (orphanHistory.Count > 50)
+                Console.Error.WriteLine($"  ... и ещё {orphanHistory.Count - 50}");
+        }
+
+        return 3;
+    }
+
     if (employeers.Count + jobs.Count + history.Count + payments.Count + logs.Count + users.Count == 0)
     {
         Console.Error.WriteLine("Все таблицы пусты. Возможно, подключение выполнено не к той базе. SQLite не изменялась.");
