@@ -133,7 +133,7 @@
                 </DataGridTemplateColumn>
                 <DataGridTextColumn
                     Width="150"
-                    Binding="{Binding Price, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                    Binding="{Binding Price, Mode=TwoWay, UpdateSourceTrigger=LostFocus, StringFormat={}{0:0.##}}"
                     Header="Цена" />
                 <DataGridTemplateColumn Header="Оплачено">
                     <DataGridTemplateColumn.CellTemplate>
