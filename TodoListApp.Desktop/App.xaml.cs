@@ -15,6 +15,7 @@ namespace TodoListApp.Desktop;
 public partial class App : Application
 {
     public static IHost AppHost { get; private set; } = null!;
+    private bool hostDisposed;
 
     public App()
     {
@@ -76,6 +77,7 @@ public partial class App : Application
         {
             await AppHost.StartAsync();
             AppHost.Services.GetRequiredService<ThemeService>().ApplySaved();
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
             ShowMainWindow();
         }
         catch (Exception ex)
@@ -85,33 +87,43 @@ public partial class App : Application
         }
     }
 
-    protected override async void OnExit(ExitEventArgs e)
+    protected override void OnExit(ExitEventArgs e)
+    {
+        // Normally the host is stopped asynchronously when the main window closes.
+        // This is a fallback for startup failures or an explicit application shutdown.
+        if (!hostDisposed)
+            AppHost.Dispose();
+
+        base.OnExit(e);
+    }
+
+    private async void OnMainWindowClosed(object? sender, EventArgs e)
     {
         try
         {
-            // Do not synchronously block the WPF Dispatcher: hosted services may
-            // need to resume on it while Kestrel is shutting down.
-            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
-            await AppHost.StopAsync(timeout.Token);
+            await AppHost.StopAsync();
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"Ошибка остановки Host: {ex}");
         }
-
-        try
+        finally
         {
-            if (AppHost is IAsyncDisposable asyncDisposable)
-                await asyncDisposable.DisposeAsync();
-            else
-                AppHost.Dispose();
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"Ошибка освобождения Host: {ex}");
-        }
+            try
+            {
+                if (AppHost is IAsyncDisposable asyncDisposable)
+                    await asyncDisposable.DisposeAsync();
+                else
+                    AppHost.Dispose();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Ошибка освобождения Host: {ex}");
+            }
 
-        base.OnExit(e);
+            hostDisposed = true;
+            Shutdown();
+        }
     }
 
     private void ShowMainWindow()
@@ -125,6 +137,8 @@ public partial class App : Application
             DataContext = AppHost.Services.GetRequiredService<MainWindowViewModel>()
         };
 
-        mainWindow.ShowDialog();
+        MainWindow = mainWindow;
+        mainWindow.Closed += OnMainWindowClosed;
+        mainWindow.Show();
     }
 }
