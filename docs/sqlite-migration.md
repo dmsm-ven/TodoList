@@ -2,11 +2,13 @@
 
 Локальная версия WPF-приложения запускает ASP.NET Core API внутри своего процесса. HTTP-клиент и API-маршруты сохраняются. Kestrel слушает только loopback-интерфейс и выбирает свободный порт автоматически.
 
+Для сборки и запуска требуется **.NET 11 SDK**. Проекты используют целевые платформы `net11.0` и `net11.0-windows`.
+
 По умолчанию файл базы создаётся здесь:
 
 `%LOCALAPPDATA%\TodoListApp\todolist.db`
 
-Запуск WPF без Docker: из корня репозитория выполните `.\\run-desktop.ps1` (или `dotnet run --project .\\TodoListApp.Desktop\\TodoListApp.Desktop.csproj`). Скрипт `build-and-run.ps1` оставлен для отдельного серверного сценария Docker Compose.
+Запуск WPF без Docker: из корня репозитория выполните `.\run-desktop.ps1` (или `dotnet run --project .\TodoListApp.Desktop\TodoListApp.Desktop.csproj`). Скрипт `build-and-run.ps1` оставлен для отдельного серверного сценария Docker Compose.
 
 При первом запуске создаются таблицы `employeer`, `job_item`, `job_item_history`, `employeer_payment`, `log_entry` и `app_user`.
 
@@ -27,7 +29,6 @@ dotnet run --project .\TodoListApp.DbMigration -- "Host=localhost;Port=5432;Data
 ## Серверный режим PostgreSQL
 
 API по-прежнему поддерживает PostgreSQL. Для отдельного запуска укажите `Database:Provider=PostgreSQL` и `ConnectionStrings:default` в конфигурации. По умолчанию для отдельного API используется PostgreSQL; встроенный WPF-хост явно выбирает SQLite.
-
 
 ## Выбор PostgreSQL для WPF
 
