@@ -30,7 +30,7 @@ public class PostgresDapperDatabaseAccess : IDapperDatabaseAccess
         await using var connection = new NpgsqlConnection(connectionString);
 
         await connection.OpenAsync();
-        return await connection.ExecuteScalarAsync<T>(sql, parameters);
+        return (await connection.ExecuteScalarAsync<T>(sql, parameters))!;
     }
 
     public async Task ExecuteInTransactionAsync(IEnumerable<SqlStatement> statements)
