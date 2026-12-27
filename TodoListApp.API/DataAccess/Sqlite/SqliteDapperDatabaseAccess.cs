@@ -122,8 +122,22 @@ public sealed class SqliteDapperDatabaseAccess : IDapperDatabaseAccess
         await using var connection = CreateConnection();
         await connection.OpenAsync();
         await using var transaction = await connection.BeginTransactionAsync();
+        var statementNumber = 0;
         foreach (var statement in statements)
-            await connection.ExecuteAsync(statement.Sql, statement.Parameters, transaction);
+        {
+            statementNumber++;
+            try
+            {
+                await connection.ExecuteAsync(statement.Sql, statement.Parameters, transaction);
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException(
+                    $"Ошибка выполнения SQL-операции #{statementNumber}: {statement.Sql}",
+                    ex);
+            }
+        }
+
         await transaction.CommitAsync();
     }
 
