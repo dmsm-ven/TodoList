@@ -67,6 +67,7 @@ $connectionString = "Host=$ContainerName;Port=5432;Database=$(ConvertTo-Connecti
 $databaseFolder = Split-Path -Parent $DatabasePath
 New-Item -ItemType Directory -Force -Path $databaseFolder | Out-Null
 $DatabasePath = [System.IO.Path]::GetFullPath($DatabasePath)
+$databaseFileName = Split-Path -Leaf $DatabasePath
 
 if (Test-Path -LiteralPath $DatabasePath) {
     $backupPath = "$DatabasePath.backup.$(Get-Date -Format 'yyyyMMdd-HHmmss')"
@@ -91,7 +92,7 @@ try {
     Write-Host "Назначение: $DatabasePath"
     Write-Host 'Утилита запросит подтверждение YES перед заменой содержимого SQLite.'
 
-    & docker run --rm -i --network $networkName --mount "type=bind,source=$publishPath,target=/app,readonly" --mount "type=bind,source=$databaseFolder,target=/data" mcr.microsoft.com/dotnet/aspnet:11.0 dotnet /app/TodoListApp.DbMigration.dll $connectionString '/data/todolist.db'
+    & docker run --rm -i --network $networkName --mount "type=bind,source=$publishPath,target=/app,readonly" --mount "type=bind,source=$databaseFolder,target=/data" mcr.microsoft.com/dotnet/aspnet:11.0 dotnet /app/TodoListApp.DbMigration.dll $connectionString "/data/$databaseFileName"
 
     if ($LASTEXITCODE -ne 0) {
         throw "Миграция завершилась с кодом $LASTEXITCODE. Смотри сообщение утилиты выше."
