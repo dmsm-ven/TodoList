@@ -63,11 +63,11 @@ public sealed class InProcessApiHostedService(LocalApiEndpoint endpoint, IConfig
 
         try
         {
-            await api.StopAsync(cancellationToken);
+            await api.StopAsync(cancellationToken).ConfigureAwait(false);
         }
         finally
         {
-            await api.DisposeAsync();
+            await api.DisposeAsync().ConfigureAwait(false);
             api = null;
             endpoint.BaseAddress = null;
             endpoint.ApiKey = string.Empty;
