@@ -16,13 +16,7 @@ var sqlitePath = Path.GetFullPath(args[1]);
 
 Console.WriteLine($"Источник: PostgreSQL");
 Console.WriteLine($"Назначение: {sqlitePath}");
-Console.WriteLine("ВНИМАНИЕ: данные в целевой SQLite базе будут заменены данными PostgreSQL.");
-Console.Write("Для продолжения введите YES: ");
-if (!string.Equals(Console.ReadLine(), "YES", StringComparison.Ordinal))
-{
-    Console.WriteLine("Миграция отменена.");
-    return 1;
-}
+Console.WriteLine("Сначала будут прочитаны данные источника. SQLite будет изменена только после подтверждения.");
 
 try
 {
@@ -35,6 +29,30 @@ try
     var payments = (await postgres.QueryAsync<EmployeerPaymentEntity>("SELECT * FROM employeer_payment ORDER BY id")).AsList();
     var logs = (await postgres.QueryAsync<LogEntryEntity>("SELECT * FROM log_entry ORDER BY id")).AsList();
     var users = (await postgres.QueryAsync<AppUserEntity>("SELECT * FROM app_user ORDER BY id")).AsList();
+
+    Console.WriteLine();
+    Console.WriteLine("Найдено записей в PostgreSQL:");
+    Console.WriteLine($"  Заказчики: {employeers.Count}");
+    Console.WriteLine($"  Задачи: {jobs.Count}");
+    Console.WriteLine($"  История изменений: {history.Count}");
+    Console.WriteLine($"  Платежи: {payments.Count}");
+    Console.WriteLine($"  Записи журнала: {logs.Count}");
+    Console.WriteLine($"  Пользователи: {users.Count}");
+
+    if (employeers.Count + jobs.Count + history.Count + payments.Count + logs.Count + users.Count == 0)
+    {
+        Console.Error.WriteLine("Все таблицы пусты. Возможно, подключение выполнено не к той базе. SQLite не изменялась.");
+        return 2;
+    }
+
+    Console.WriteLine();
+    Console.WriteLine("ВНИМАНИЕ: данные в целевой SQLite базе будут заменены данными PostgreSQL.");
+    Console.Write("Для продолжения введите YES: ");
+    if (!string.Equals(Console.ReadLine(), "YES", StringComparison.Ordinal))
+    {
+        Console.WriteLine("Миграция отменена. SQLite не изменялась.");
+        return 1;
+    }
 
     IDapperDatabaseAccess sqlite = new SqliteDapperDatabaseAccess(sqlitePath);
     var statements = new List<SqlStatement>
