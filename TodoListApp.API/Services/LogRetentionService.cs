@@ -21,7 +21,7 @@ public class LogRetentionService(
             try
             {
                 var cutoff = DateTime.SpecifyKind(DateTime.UtcNow.AddDays(-retentionDays), DateTimeKind.Unspecified);
-                await database.ExecuteAsync("DELETE FROM log_entry WHERE date_time < @cutoff", new { cutoff });
+                await database.ExecuteAsync("DELETE FROM log_entry WHERE date_time < @cutoff", new { cutoff }).ConfigureAwait(false);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -30,7 +30,7 @@ public class LogRetentionService(
 
             try
             {
-                await Task.Delay(Interval, stoppingToken);
+                await Task.Delay(Interval, stoppingToken).ConfigureAwait(false);
             }
             catch (OperationCanceledException)
             {

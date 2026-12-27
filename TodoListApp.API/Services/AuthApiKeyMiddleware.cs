@@ -3,6 +3,8 @@ using PainvenNotificator;
 using TodoListApp.API.Model;
 using TodoListApp.Core.Repositories.Interfaces;
 
+namespace TodoListApp.API;
+
 internal class AuthApiKeyMiddleware : IMiddleware
 {
     public static readonly string API_KEY_HEADER_NAME = "X-API-KEY";
